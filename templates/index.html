@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Platform Analisis Statistik Cerdas</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- Plotly.js for charting -->
+    <script src="https://cdn.plot.ly/plotly-2.29.1.min.js"></script>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">Analisis Cerdas</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#metode">Metode Analisis</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#analisis">Mulai Analisis</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Tentang Analisis</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#hubungi">Hubungi</a>
+                    </li>
+                    {% if current_user.is_authenticated and current_user.is_admin %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Panel Admin</a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="container">
+            <h1>Selamat Datang di Platform Analisis Statistik</h1>
+            <p class="lead mb-4">Solusi modern untuk analisis regresi yang cepat, akurat, dan mudah.</p>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="definition-card">
+                        <h2 class="definition-title"><i class="fas fa-chart-line me-2"></i>Apa itu Analisis Regresi?</h2>
+                        <p class="definition-text">
+                            Analisis regresi adalah metode statistik untuk mengetahui hubungan antara satu <strong>variabel dependen (terikat)</strong> dengan satu atau lebih <strong>variabel independen (bebas)</strong>.
+                        </p>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="fw-bold"><i class="fas fa-bullseye me-2 text-accent"></i>Tujuan</h5>
+                                <p>Membangun model untuk memprediksi nilai variabel dependen berdasarkan variabel independen.</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="fw-bold"><i class="fas fa-lightbulb me-2 text-accent"></i>Manfaat</h5>
+                                <p>Mengukur kekuatan hubungan antar variabel dan menentukan kontribusi masing-masing variabel.</p>
+                            </div>
+                        </div>
+                        <p class="text-end fst-italic mt-3 mb-0">- Ghozali, 2018</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Metode Analisis Section -->
+        <section id="metode" class="content-section">
+            <div class="container">
+                <h2 class="section-title">Metodologi Analisis</h2>
+                <div class="row g-4">
+                    <!-- Card 1 -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="method-card">
+                            <span class="badge">1</span>
+                            <h3>Statistik Deskriptif</h3>
+                            <p>Menggambarkan karakteristik utama data (mean, median, standar deviasi, skewness, kurtosis) untuk memahami distribusi dan pemusatan data.</p>
+                        </div>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="method-card">
+                            <span class="badge">2</span>
+                            <h3>Deteksi Outlier</h3>
+                            <p>Mengidentifikasi dan menghapus nilai ekstrem menggunakan metode Interquartile Range (IQR) untuk mencegah distorsi pada hasil analisis.</p>
+                        </div>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="method-card">
+                            <span class="badge">3</span>
+                            <h3>Uji Normalitas Residual</h3>
+                            <p>Memeriksa apakah residual model berdistribusi normal menggunakan Shapiro-Wilk (sampel <50) atau Kolmogorov-Smirnov (sampel >=50).</p>
+                        </div>
+                    </div>
+                    <!-- Card 4 -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="method-card">
+                            <span class="badge">4</span>
+                            <h3>Transformasi Otomatis</h3>
+                            <p>Jika residual tidak normal, sistem otomatis menerapkan transformasi (Log, Square Root, Reflected) pada variabel Y untuk memperbaiki normalitas.</p>
+                        </div>
+                    </div>
+                    <!-- Card 5 -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="method-card">
+                            <span class="badge">5</span>
+                            <h3>Uji & Koreksi Heteroskedastisitas</h3>
+                            <p>Mendeteksi varians residual yang tidak konstan dengan Uji Breusch-Pagan dan mengoreksinya menggunakan Weighted Least Squares (WLS) atau Robust Standard Errors.</p>
+                        </div>
+                    </div>
+                    <!-- Card 6 -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="method-card">
+                            <span class="badge">6</span>
+                            <h3>Uji Multikolinearitas</h3>
+                            <p>Mengukur korelasi antar variabel independen menggunakan Variance Inflation Factor (VIF). Nilai VIF > 10 menandakan adanya multikolinearitas.</p>
+                        </div>
+                    </div>
+                    <!-- Card 7 -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="method-card">
+                            <span class="badge">7</span>
+                            <h3>Uji Autokorelasi</h3>
+                            <p>Menilai adanya pola berurutan dalam residual menggunakan Durbin-Watson Test, yang penting untuk data time-series.</p>
+                        </div>
+                    </div>
+                    <!-- Card 8 -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="method-card">
+                            <span class="badge">8</span>
+                            <h3>Evaluasi Model Regresi</h3>
+                            <p>Menilai kelayakan model melalui R-squared (kekuatan model), F-Test (signifikansi simultan), dan T-Test (signifikansi parsial per variabel).</p>
+                        </div>
+                    </div>
+                    <!-- Card 9 -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="method-card">
+                            <span class="badge">9</span>
+                            <h3>Ringkasan Persamaan Model</h3>
+                            <p>Menyajikan model regresi final dalam bentuk matematis yang mudah diinterpretasikan, lengkap dengan koefisien untuk setiap variabel.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Flowchart Section -->
+        <section id="flowchart" class="content-section">
+            <div class="container text-center">
+                <h2 class="section-title">Alur Proses Analisis</h2>
+                <a href="/static/flow_analisis.png" download="flow_analisis.png" class="btn btn-primary mt-3">
+                    Unduh Alur Analisis
+                </a>
+                <a href="/static/materi_analisis.docx" download="materi_analisis.docx" class="btn btn-primary mt-3">
+                    Unduh Materi Analisis
+                </a>
+            </div>
+        </section>
+
+        <!-- Analysis Section -->
+        <section id="analisis" class="content-section bg-white">
+            <div class="container" id="analysis-section">
+                <h2 class="section-title">Mulai Analisis Anda</h2>
+                
+                <!-- Step 1: File Upload -->
+                <div class="row justify-content-center mb-4">
+                    <div class="col-md-10">
+                        <h4 class="mb-3">Unggah File Excel Anda</h4>
+                        <div id="file-upload-area" class="file-upload-area">
+                            <p class="mb-0">Seret & lepas file Excel (.xlsx, .xls) di sini atau <strong>klik untuk memilih file</strong>.</p>
+                        </div>
+                        <input type="file" id="file-upload" accept=".xlsx, .xls" class="d-none"/>
+                        <div id="file-name-display" class="mt-2 text-center fw-bold"></div>
+                        <div class="mt-3 text-muted text-center" style="font-size: 0.85rem; border: 1px solid #ddd; padding: 15px; border-radius: 8px; background-color: #f8f9fa;">
+                            <p class="mb-2"><strong><i class="fas fa-info-circle me-2"></i>Struktur File Excel yang Benar</strong></p>
+                            <ul class="list-unstyled mb-0 text-start d-inline-block">
+                                <li class="mb-1"><i class="fas fa-check-circle text-success me-2"></i>Baris pertama <strong>wajib</strong> berisi judul kolom (header).</li>
+                                <li class="mb-1"><i class="fas fa-check-circle text-success me-2"></i>Data harus dimulai langsung dari baris kedua.</li>
+                                <li><i class="fas fa-times-circle text-danger me-2"></i>Pastikan tidak ada sel yang digabung (merged cells).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Column Selection & Options -->
+                <div id="column-selection-area" class="row justify-content-center mb-4 d-none">
+                    <div class="col-md-10">
+                        <h4 class="mb-3">Langkah 2: Pilih Variabel & Opsi</h4>
+                        <div class="row">
+                            <div class="col-md-6" id="column-selectors"></div>
+                            <div class="col-md-6" id="analysis-options"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Analyze Button -->
+                <div class="row justify-content-center">
+                    <div class="col-12 text-center mt-4">
+                        <button id="analyze-btn" class="btn btn-primary btn-lg" disabled>Jalankan Analisis Lengkap</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results-container" class="content-section d-none">
+            <div class="container">
+                <h2 class="section-title">Hasil Analisis</h2>
+                
+                <!-- Cards for each result section -->
+                <div class="card"><div class="card-header">1. Statistik Deskriptif</div><div class="card-body" id="descriptive-stats"></div></div>
+                <div class="card"><div class="card-header">2. Laporan Penanganan Outlier</div><div class="card-body" id="outlier-report"></div></div>
+                <div class="card"><div class="card-header">3. Uji Normalitas</div><div class="card-body"><div id="normality-test-before"></div><div id="normality-plot-before" class="w-100" style="height:400px;"></div><div id="normality-test-after" class="mt-4"></div><div id="normality-plot-after" class="w-100" style="height:400px;"></div></div></div>
+                <div class="card"><div class="card-header">4. Uji Heteroskedastisitas</div><div class="card-body"><div id="hetero-test"></div><div id="hetero-plot" class="w-100" style="height:400px;"></div><div id="hetero-correction" class="mt-3"></div></div></div>
+                <div class="card"><div class="card-header">5. Uji Multikolinearitas</div><div class="card-body"><div id="multicollinearity-test"></div><div id="multicollinearity-solution" class="mt-3"></div></div></div>
+                <div class="card"><div class="card-header">6. Uji Autokorelasi</div><div class="card-body" id="autocorrelation-test"></div></div>
+                <div class="card"><div class="card-header">7. Evaluasi Model (Uji F & R-Squared)</div><div class="card-body"><div id="model-summary"></div><hr><div id="f-test"></div></div></div>
+                <div class="card"><div class="card-header">8. Uji Signifikansi Koefisien (Uji t)</div><div class="card-body" id="t-test"></div></div>
+                <div class="card"><div class="card-header">9. Persamaan Model Regresi Final</div><div class="card-body" id="regression-model"></div></div>
+
+                <div class="card">
+                    <div class="card-header">10. Unduh Laporan</div>
+                    <div class="card-body text-center">
+                        <button id="download-pdf-btn" class="btn btn-success btn-lg d-none">Unduh Laporan PDF</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Hubungi Section -->
+    <section id="hubungi" class="content-section bg-white">
+        <div class="container">
+            <h2 class="section-title">Hubungi Kami</h2>
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card p-4 shadow-sm">
+                        <p class="lead text-center">Jangan ragu untuk menghubungi saya jika Anda memiliki pertanyaan atau ingin berdiskusi lebih lanjut.</p>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><strong>Nama:</strong> Ihram Adi Pratama</li>
+                            <li class="list-group-item"><strong>Email:</strong> ihrama13@gmail.com</li>
+                            <li class="list-group-item"><strong>Nomor Telepon:</strong> 081293726469</li>
+                            <li class="list-group-item"><strong>Alamat:</strong> Komp Unisba No 252</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-5">
+        <div class="container">
+            <p>&copy; 2025 Platform Analisis Cerdas. Ihram Adi Pratama</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="/static/analysis-api.js"></script>
+    <script>
+        // Script to make file upload area clickable
+        document.getElementById('file-upload-area').addEventListener('click', function() {
+            document.getElementById('file-upload').click();
+        });
+    </script>
+
+</body>
+</html>

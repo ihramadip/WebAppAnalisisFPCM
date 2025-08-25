@@ -1,0 +1,42 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Tambah Pengguna Baru{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Tambah Pengguna Baru</h1>
+<div class="card">
+    <div class="card-header">Form Tambah Pengguna</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin_add_user') }}">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+                {{ form.username.label(class="form-label") }}
+                {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else "")) }}
+                {% for error in form.username.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <div class="mb-3">
+                {{ form.password.label(class="form-label") }}
+                {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else "")) }}
+                {% for error in form.password.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <div class="mb-3">
+                {{ form.confirm_password.label(class="form-label") }}
+                {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else "")) }}
+                {% for error in form.confirm_password.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <div class="mb-3 form-check">
+                {{ form.is_admin(class="form-check-input") }}
+                {{ form.is_admin.label(class="form-check-label") }}
+            </div>
+            {{ form.submit(class="btn btn-success") }}
+            <a href="{{ url_for('admin_users') }}" class="btn btn-secondary ms-2">Batal</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

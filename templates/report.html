@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Laporan Analisis Regresi</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        .container {
+            width: 90%;
+            margin: auto;
+        }
+        h1, h2, h3, h4 {
+            color: #2c3e50;
+        }
+        h1 {
+            text-align: center;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .alert {
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+        }
+        .alert-success {
+            color: #3c763d;
+            background-color: #dff0d8;
+            border-color: #d6e9c6;
+        }
+        .alert-warning {
+            color: #8a6d3b;
+            background-color: #fcf8e3;
+            border-color: #faebcc;
+        }
+        .alert-danger {
+            color: #a94442;
+            background-color: #f2dede;
+            border-color: #ebccd1;
+        }
+        .alert-info {
+            color: #31708f;
+            background-color: #d9edf7;
+            border-color: #bce8f1;
+        }
+        code {
+            font-family: monospace;
+            background-color: #eee;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+        .formula {
+            font-style: italic;
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Laporan Analisis Regresi</h1>
+        <div class="section">
+            <p><strong>Tanggal Analisis:</strong> {{ date }}</p>
+            <p><strong>Nama File Data:</strong> {{ filename }}</p>
+        </div>
+
+        <!-- 1. Ringkasan Eksekutif -->
+        <div class="section">
+            <h2>1. Ringkasan Eksekutif</h2>
+            <p>
+                Analisis ini bertujuan untuk menguji pengaruh variabel independen ({{ x_cols|join(', ') }}) terhadap variabel dependen ({{ y_col }}).
+                Berdasarkan serangkaian uji diagnostik dan statistik, model final yang digunakan adalah <strong>{{ regression_model.model_type }}</strong>.
+                {{ f_test_summary.interpretation_text }}
+                Model ini mampu menjelaskan sebesar <strong>{{ "%.2f"|format(model_summary.r_squared * 100) }}%</strong> variasi dalam variabel dependen,
+                seperti yang ditunjukkan oleh nilai R-squared.
+            </p>
+        </div>
+
+        <!-- 2. Statistik Deskriptif -->
+        <div class="section">
+            <h2>2. Statistik Deskriptif</h2>
+            {% for variable, stats in descriptive_stats.items() %}
+                <h4>Variabel: {{ variable }}</h4>
+                <table>
+                    <thead>
+                        <tr><th>Statistik</th><th>Nilai</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for stat_name, stat_value in stats.items() %}
+                        {% if stat_name != 'interpretation' %}
+                        <tr>
+                            <td>{{ stat_name }}</td>
+                            <td>{{ "%.4f"|format(stat_value) }}</td>
+                        </tr>
+                        {% endif %}
+                    {% endfor %}
+                    </tbody>
+                </table>
+                <div class="alert alert-info">
+                    <strong>Interpretasi Naratif:</strong>
+                    <ul>
+                        {% for line in stats.interpretation %}
+                            <li>{{ line }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- 3. Deteksi Outlier -->
+        <div class="section">
+            <h2>3. Deteksi Outlier</h2>
+            <h4>Tujuan</h4>
+            <p>Mengidentifikasi observasi yang memiliki nilai ekstrem atau berbeda secara signifikan dari mayoritas data, karena dapat memengaruhi hasil regresi.</p>
+            <h4>Metode (Interquartile Range - IQR)</h4>
+            <p>Data dianggap outlier jika berada di luar rentang berikut:</p>
+            <p class="formula">Batas Bawah = Q1 - 1.5 * IQR</p>
+            <p class="formula">Batas Atas = Q3 + 1.5 * IQR</p>
+            <h4>Hasil</h4>
+            <p>Jumlah data asli: {{ outlier_handling.original_data_count }}</p>
+            <p>Jumlah outlier yang dihapus: {{ outlier_handling.removed_indices|length }}</p>
+            <p>Indeks baris yang dihapus (Total): {{ outlier_handling.removed_indices_total|join(', ') if outlier_handling.removed_indices_total else 'Tidak ada' }}</p>
+            {% if outlier_handling.removed_indices_per_column %}
+                <h4>Indeks Baris yang Dihapus per Kolom:</h4>
+                <ul>
+                {% for col, indices in outlier_handling.removed_indices_per_column.items() %}
+                    <li><strong>{{ col }}:</strong> {{ indices|join(', ') }}</li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p>Tidak ada baris yang dihapus berdasarkan kriteria outlier per kolom.</p>
+            {% endif %}
+            <h4>Kesimpulan</h4>
+            <div class="alert alert-info">{{ outlier_handling.removed_indices|length }} outlier telah dihapus dari dataset untuk memastikan model lebih robust. Analisis selanjutnya menggunakan data yang telah dibersihkan.</div>
+        </div>
+
+        <!-- 4. Uji Asumsi Klasik -->
+        <div class="section">
+            <h2>4. Uji Asumsi Klasik</h2>
+
+            <!-- 4.1 Uji Normalitas -->
+            <h3>4.1 Uji Normalitas</h3>
+            <p><strong>Tujuan:</strong> Menguji apakah data residual berdistribusi normal.</p>
+            <p><strong>Hipotesis:</strong> H₀: Data berdistribusi normal. Hₐ: Data tidak berdistribusi normal.</p>
+            <p><strong>Kriteria Keputusan:</strong> Jika p-value > 0.05, H₀ diterima.</p>
+            <h4>Hasil Awal</h4>
+            <p>Metode: {{ normality_test.method }}, Statistik: {{ "%.4f"|format(normality_test.statistic) }}, p-value: {{ "%.4f"|format(normality_test.p_value) }}</p>
+            <div class="alert {{ 'alert-success' if normality_test.is_normal else 'alert-warning' }}">
+                <strong>Kesimpulan Awal:</strong> {{ 'Residual berdistribusi normal.' if normality_test.is_normal else 'Residual tidak berdistribusi normal.' }}
+            </div>
+            {% if normality_transformation %}
+                <h4>Penanganan Otomatis</h4>
+                <div class="alert alert-info">
+                    {% if normality_transformation.transformation_applied != 'None' %}
+                        <p>{{ normality_transformation.transformation_applied }} diterapkan untuk memperbaiki normalitas.</p>
+                    {% else %}
+                        <p>{{ normality_transformation.status_message }}</p>
+                    {% endif %}
+                </div>
+                {% if normality_transformation.transformation_applied != 'None' %}
+                    <h4>Hasil Setelah Transformasi</h4>
+                    <p>Statistik: {{ "%.4f"|format(normality_test_after_transform.statistic) }}, p-value: {{ "%.4f"|format(normality_test_after_transform.p_value) }}</p>
+                    <div class="alert {{ 'alert-success' if normality_test_after_transform.is_normal else 'alert-danger' }}">
+                        <strong>Kesimpulan Akhir:</strong> {{ 'Residual sekarang berdistribusi normal.' if normality_test_after_transform.is_normal else 'Residual tetap tidak normal.' }}
+                    </div>
+                {% endif %}
+            {% endif %}
+
+            <!-- 4.2 Uji Heteroskedastisitas -->
+            <h3>4.2 Uji Heteroskedastisitas</h3>
+            <p><strong>Tujuan:</strong> Menguji apakah varian dari residual konstan (homoskedastik).</p>
+            <p class="formula">Uji Breusch-Pagan: LM = n * R&#178;</p>
+            <p><strong>Hipotesis:</strong> H₀: Tidak ada heteroskedastisitas. Hₐ: Ada heteroskedastisitas.</p>
+            <p><strong>Kriteria Keputusan:</strong> Jika p-value < 0.05, H₀ ditolak.</p>
+            <h4>Hasil Perhitungan</h4>
+            <p>LM-Statistik: {{ "%.4f"|format(heteroscedasticity_test.lm_statistic) }}, p-value: {{ "%.4f"|format(heteroscedasticity_test.lm_p_value) }}</p>
+            <div class="alert {{ 'alert-success' if heteroscedasticity_test.is_homoscedastic else 'alert-warning' }}">
+                <strong>Kesimpulan:</strong> {{ 'Tidak terdapat gejala heteroskedastisitas.' if heteroscedasticity_test.is_homoscedastic else 'Terdapat gejala heteroskedastisitas.' }}
+            </div>
+            {% if heteroscedasticity_correction %}
+                <h4>Penanganan Otomatis</h4>
+                {% if heteroscedasticity_correction.transformation_attempt %}
+                    <h5>Upaya Transformasi (Y)</h5>
+                    <div class="alert alert-info">
+                        <p><strong>Metode:</strong> {{ heteroscedasticity_correction.transformation_attempt.method }}</p>
+                        <p><strong>Status:</strong> {{ heteroscedasticity_correction.transformation_attempt.status }}</p>
+                        <p>{{ heteroscedasticity_correction.transformation_attempt.message }}</p>
+                        {% if heteroscedasticity_correction.transformation_attempt.bp_test_after_transform %}
+                            <p>LM-Statistik setelah transformasi: {{ "%.4f"|format(heteroscedasticity_correction.transformation_attempt.bp_test_after_transform.lm_statistic) }}, p-value: {{ "%.4f"|format(heteroscedasticity_correction.transformation_attempt.bp_test_after_transform.lm_p_value) }}</p>
+                            <div class="alert {{ 'alert-success' if heteroscedasticity_correction.transformation_attempt.bp_test_after_transform.is_homoscedastic else 'alert-warning' }}">
+                                <strong>Kesimpulan Transformasi:</strong> {{ 'Heteroskedastisitas teratasi dengan transformasi.' if heteroscedasticity_correction.transformation_attempt.bp_test_after_transform.is_homoscedastic else 'Heteroskedastisitas tidak teratasi dengan transformasi.' }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                {% if heteroscedasticity_correction.wls_attempt %}
+                    <h5>Upaya WLS / Robust Standard Errors</h5>
+                    <div class="alert alert-info">
+                        <p><strong>Metode:</strong> {{ heteroscedasticity_correction.wls_attempt.method }}</p>
+                        <p><strong>Status:</strong> {{ heteroscedasticity_correction.wls_attempt.status }}</p>
+                        <p>{{ heteroscedasticity_correction.wls_attempt.message }}</p>
+                    </div>
+                {% endif %}
+
+                <div class="alert alert-success">
+                    <p><strong>Metode Final yang Digunakan:</strong> {{ heteroscedasticity_correction.method_used }}</p>
+                    <p>{{ heteroscedasticity_correction.message }}</p>
+                </div>
+                <h4>Hasil Setelah Penanganan</h4>
+                <p>LM-Statistik: {{ "%.4f"|format(heteroscedasticity_test_after_correction.lm_statistic) }}, p-value: {{ "%.4f"|format(heteroscedasticity_test_after_correction.lm_p_value) }}</p>
+                <div class="alert {{ 'alert-success' if heteroscedasticity_test_after_correction.is_homoscedastic else 'alert-danger' }}">
+                    <strong>Kesimpulan:</strong> {{ 'Tidak terdapat gejala heteroskedastisitas setelah penanganan.' if heteroscedasticity_test_after_correction.is_homoscedastic else 'Masih terdapat gejala heteroskedastisitas setelah penanganan.' }}
+                </div>
+            {% endif %}
+
+            <!-- 4.3 Uji Multikolinearitas -->
+            <h3>4.3 Uji Multikolinearitas</h3>
+            <p><strong>Tujuan:</strong> Menguji apakah terdapat korelasi yang tinggi antar variabel independen dalam model.</p>
+            <p class="formula">VIF = 1 / (1 - R&#178;<sub>j</sub>)</p>
+            <p><strong>Kriteria Keputusan:</strong> Jika nilai VIF > 10, maka terindikasi adanya multikolinearitas.</p>
+            <h4>Hasil Sebelum Penanganan</h4>
+            <table>
+                <thead><tr><th>Variabel</th><th>VIF</th></tr></thead>
+                <tbody>
+                {% for item in multicollinearity.vif_table_before %}
+                    <tr><td>{{ item.feature }}</td><td>{{ "%.4f"|format(item.VIF) }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <div class="alert {{ 'alert-success' if not multicollinearity.has_multicollinearity_initial else 'alert-warning' }}">
+                <strong>Kesimpulan Awal:</strong>
+                {% if multicollinearity.has_multicollinearity_initial %}
+                    Terdeteksi adanya multikolinearitas.
+                {% else %}
+                    Tidak terdeteksi adanya multikolinearitas.
+                {% endif %}
+            </div>
+            {% if multicollinearity.has_multicollinearity_initial %}
+                <h4>Penanganan Otomatis</h4>
+                {% for attempt in multicollinearity.correction_attempts %}
+                    <div class="alert alert-info">
+                        <p><strong>Metode Dicoba:</strong> {{ attempt.method }}</p>
+                        <p><strong>Target:</strong> {{ attempt.variable_targeted }}</p>
+                        <p><strong>Status:</strong> {{ attempt.status }}</p>
+                        <p><em>{{ attempt.message }}</em></p>
+                        {% if attempt.vif_table_after_attempt %}
+                            <h5>Hasil VIF setelah percobaan ini:</h5>
+                            <table>
+                                <thead><tr><th>Variabel</th><th>VIF</th></tr></thead>
+                                <tbody>
+                                {% for item in attempt.vif_table_after_attempt %}
+                                    <tr><td>{{ item.feature }}</td><td>{{ "%.4f"|format(item.VIF) }}</td></tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                {% if multicollinearity.final_correction_summary %}
+                    <div class="alert alert-success">
+                        <p><strong>Status Akhir Penanganan:</strong> {{ multicollinearity.final_correction_summary.status }}</p>
+                        <p><strong>Metode Final:</strong> {{ multicollinearity.final_correction_summary.method_used }}</p>
+                        <p><em>{{ multicollinearity.final_correction_summary.message }}</em></p>
+                    </div>
+                {% endif %}
+
+                <h4>Hasil Uji VIF (Setelah Penanganan)</h4>
+                <table>
+                    <thead><tr><th>Variabel</th><th>VIF</th></tr></thead>
+                    <tbody>
+                    {% for item in multicollinearity.vif_table_final %}
+                        <tr><td>{{ item.feature }}</td><td>{{ "%.4f"|format(item.VIF) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+
+            <!-- 4.4 Uji Autokorelasi -->
+            <h3>4.4 Uji Autokorelasi</h3>
+            <p><strong>Tujuan:</strong> Menguji apakah terdapat korelasi antar residual pada periode waktu yang berbeda (relevan untuk data time series).</p>
+            <p><strong>Kriteria Keputusan (Durbin-Watson):</strong> Nilai antara 1.5 dan 2.5 mengindikasikan tidak ada autokorelasi.</p>
+            <h4>Hasil Awal</h4>
+            {% if autocorrelation_test.statistic is not none %}
+                <p>Statistik Durbin-Watson: {{ "%.4f"|format(autocorrelation_test.statistic) }}</p>
+            {% else %}
+                <p>{{ autocorrelation_test.message }}</p>
+            {% endif %}
+            <div class="alert {{ 'alert-success' if not autocorrelation_test.is_autocorrelated else 'alert-warning' }}">
+                <strong>Kesimpulan Awal:</strong> {{ 'Tidak terdapat gejala autokorelasi.' if not autocorrelation_test.is_autocorrelated else 'Terdapat gejala autokorelasi.' }}
+            </div>
+
+            {% if autocorrelation_correction %}
+                <h4>Penanganan Otomatis</h4>
+                <div class="alert alert-info">
+                    <p><strong>Metode yang Digunakan:</strong> {{ autocorrelation_correction.method_used }}</p>
+                    <p><strong>Status:</strong> {{ autocorrelation_correction.status }}</p>
+                    <p><em>{{ autocorrelation_correction.message }}</em></p>
+                </div>
+                <h4>Hasil Setelah Penanganan</h4>
+                {% if autocorrelation_test_after_correction.statistic is not none %}
+                    <p>Statistik Durbin-Watson: {{ "%.4f"|format(autocorrelation_test_after_correction.statistic) }}</p>
+                {% else %}
+                    <p>{{ autocorrelation_test_after_correction.message }}</p>
+                {% endif %}
+                <div class="alert {{ 'alert-success' if not autocorrelation_test_after_correction.is_autocorrelated else 'alert-danger' }}">
+                    <strong>Kesimpulan Akhir:</strong> {{ 'Tidak terdapat gejala autokorelasi setelah penanganan.' if not autocorrelation_test_after_correction.is_autocorrelated else 'Masih terdapat gejala autokorelasi setelah penanganan.' }}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- 5. Evaluasi dan Hasil Model Final -->
+        <div class="section">
+            <h2>5. Evaluasi dan Hasil Model Final</h2>
+
+            <!-- 5.1 Evaluasi Model -->
+            <h4>5.1 Evaluasi Model</h4>
+            <p><strong>Tujuan:</strong> Mengukur seberapa baik model regresi cocok dengan data.</p>
+            <table>
+                <thead>
+                    <tr><th>Metrik</th><th>Nilai</th><th>Interpretasi</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>R-squared</strong></td>
+                        <td>{{ "%.4f"|format(model_summary.r_squared) }}</td>
+                        <td>Sekitar {{ "%.2f"|format(model_summary.r_squared * 100) }}% variabilitas variabel dependen ({{ y_col }}) dapat dijelaskan oleh variabel independen dalam model.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Adjusted R-squared</strong></td>
+                        <td>{{ "%.4f"|format(model_summary.adj_r_squared) }}</td>
+                        <td>Setelah disesuaikan dengan jumlah variabel independen, model ini menjelaskan sekitar {{ "%.2f"|format(model_summary.adj_r_squared * 100) }}% variabilitas. Ini adalah ukuran yang lebih akurat ketika membandingkan model dengan jumlah prediktor yang berbeda.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- 5.2 Uji Kelayakan Model (Uji F) -->
+            <h4>5.2 Uji Kelayakan Model (Uji F)</h4>
+            <p><strong>Tujuan:</strong> Menguji apakah semua variabel independen secara bersama-sama berpengaruh signifikan terhadap variabel dependen.</p>
+            <p><strong>Hipotesis:</strong> H₀: Semua koefisien regresi tidak signifikan. Hₐ: Minimal ada satu koefisien regresi yang signifikan.</p>
+            <p><strong>Kriteria Keputusan:</strong> Jika p-value < 0.05, H₀ ditolak.</p>
+            <h4>Hasil</h4>
+            <p>F-Statistik: {{ "%.4f"|format(f_test_summary.f_statistic) }}, p-value: {{ "%.4f"|format(f_test_summary.p_value) }}</p>
+            <div class="alert {{ 'alert-success' if f_test_summary.is_significant else 'alert-danger' }}">
+                <strong>Kesimpulan:</strong> {{ 'Model layak digunakan karena secara statistik signifikan.' if f_test_summary.is_significant else 'Model tidak layak digunakan karena secara statistik tidak signifikan.' }}
+            </div>
+
+            <!-- 5.3 Uji Signifikansi Koefisien (Uji t) -->
+            <h4>5.3 Uji Signifikansi Koefisien (Uji t)</h4>
+            <p><strong>Tujuan:</strong> Menguji apakah setiap variabel independen secara parsial berpengaruh signifikan terhadap variabel dependen.</p>
+            <p><strong>Hipotesis:</strong> H₀: Koefisien tidak signifikan. Hₐ: Koefisien signifikan.</p>
+            <p><strong>Kriteria Keputusan:</strong> Jika P-value < 0.05, H₀ ditolak.</p>
+            <table>
+                <thead><tr><th>Variabel</th><th>Koefisien</th><th>Std. Error</th><th>t-statistik</th><th>P-value</th></tr></thead>
+                <tbody>
+                {% for row in t_test %}
+                    <tr>
+                        <td>{{ row.Variable }}</td>
+                        <td>{{ "%.4f"|format(row['Coef.']) }}</td>
+                        <td>{{ "%.4f"|format(row['Std.Err.']) }}</td>
+                        <td>{{ "%.4f"|format(row['t']) }}</td>
+                        <td>{{ "%.4f"|format(row['P>|t|']) }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- 5.4 Persamaan Regresi Final -->
+            <h4>5.4 Persamaan Regresi Final</h4>
+            <div class="alert alert-info">
+                <p><strong>Model yang Digunakan:</strong> {{ regression_model.model_type }}</p>
+                <p><strong>Persamaan:</strong> <code>{{ regression_model.equation }}</code></p>
+            </div>
+            <h4>Interpretasi Koefisien</h4>
+            <ul>
+                {% for key, value in regression_model.coefficients.items() %}
+                    <li><strong>{{ key }}:</strong> {% if key == 'const' %}Ini adalah nilai prediksi untuk {{ y_col }} ketika semua variabel independen bernilai 0, sebesar {{ "%.4f"|format(value) }}.{% else %}Setiap kenaikan 1 unit pada {{ key }} akan {{ 'menaikkan' if value >= 0 else 'menurunkan' }} nilai prediksi {{ y_col }} sebesar {{ "%.4f"|format(value|abs) }}, dengan asumsi variabel lain konstan.{% endif %}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </div>
+</body>
+</html>
