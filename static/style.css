@@ -1,72 +1,129 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Lato:wght@400;700&display=swap');
 
 :root {
-    --primary-color: #483D8B; /* Dark Slate Blue */
-    --secondary-color: #FFFFFF;
-    --accent-color: #FFD700; /* Gold */
-    --text-color: #333333;
-    --light-gray: #f8f9fa;
-    --border-color: #dee2e6;
+    --primary-color: #004d40; /* Deep Teal */
+    --secondary-color: #ffc107; /* Gold/Amber */
+    --accent-color: #d8a100; /* Darker Gold for hover */
+    --background-color: #fdfaf6; /* Soft Cream */
+    --text-color: #333333; /* Dark Charcoal */
+    --text-light: #fdfaf6;
+    --white-color: #ffffff;
+    --border-radius: 8px;
+    --shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+    --shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.12);
 }
 
+/* --- General Reset & Body --- */
 body {
-    font-family: 'Montserrat', sans-serif;
-    background-color: var(--light-gray);
+    font-family: 'Lato', sans-serif;
+    background-color: var(--background-color);
     color: var(--text-color);
     line-height: 1.6;
+    font-size: 16px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    color: var(--primary-color);
 }
 
 /* --- Navbar --- */
 .navbar {
-    background-color: var(--primary-color);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    background-color: var(--white-color);
+    box-shadow: var(--shadow);
+    padding: 1rem 0;
+    transition: background-color 0.3s ease;
 }
 
 .navbar-brand {
+    font-family: 'Montserrat', sans-serif;
     font-weight: 700;
-    color: var(--secondary-color) !important;
+    font-size: 1.5rem;
+    color: var(--primary-color) !important;
 }
 
 .nav-link {
-    color: #dddddd !important;
+    font-family: 'Montserrat', sans-serif;
     font-weight: 600;
+    color: var(--primary-color) !important;
+    margin: 0 0.75rem;
     transition: color 0.3s ease;
+    padding-bottom: 5px;
+    border-bottom: 2px solid transparent;
 }
 
 .nav-link:hover, .nav-link.active {
     color: var(--accent-color) !important;
+    border-bottom-color: var(--accent-color);
 }
 
 /* --- Hero Section --- */
 .hero {
-    background: linear-gradient(rgba(72, 61, 139, 0.8), rgba(72, 61, 139, 0.8)), url('https://www.toptal.com/designers/subtlepatterns/uploads/double-bubble-outline.png');
-    color: var(--secondary-color);
-    padding: 60px 20px;
+    background: linear-gradient(45deg, rgba(0, 77, 64, 0.85), rgba(0, 77, 64, 0.95));
+    background-size: cover;
+    background-position: center center;
+    color: var(--text-light);
+    padding: 100px 20px;
     text-align: center;
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .hero h1 {
-    font-size: 2.8rem;
+    font-size: 3.2rem;
     font-weight: 700;
+    color: var(--white-color);
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
 }
 
-.hero p {
-    font-size: 1.2rem;
-    max-width: 700px;
-    margin: 0 auto;
+.hero p.lead {
+    font-size: 1.25rem;
+    max-width: 750px;
+    margin: 1rem auto 2rem auto;
+    font-weight: 400;
 }
 
-/* --- Main Content --- */
+/* --- Buttons --- */
+.btn-primary {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+    color: var(--text-color);
+    padding: 12px 30px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow);
+}
+
+.btn-primary:hover, .btn-primary:focus {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+.btn-primary:disabled {
+    background-color: #adb5bd;
+    border-color: #adb5bd;
+    box-shadow: none;
+    transform: none;
+}
+
+/* --- Content Sections & Cards --- */
 .content-section {
-    padding: 60px 0;
+    padding: 80px 0;
 }
 
 .section-title {
     text-align: center;
-    margin-bottom: 50px;
+    margin-bottom: 60px;
     font-size: 2.5rem;
     font-weight: 700;
-    color: var(--primary-color);
     position: relative;
 }
 
@@ -74,173 +131,198 @@ body {
     content: '';
     width: 80px;
     height: 4px;
-    background-color: var(--accent-color);
+    background-color: var(--secondary-color);
+    border-radius: 2px;
     position: absolute;
-    bottom: -10px;
+    bottom: -15px;
     left: 50%;
     transform: translateX(-50%);
 }
 
-/* --- Method Cards --- */
-.method-card {
-    background-color: var(--secondary-color);
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    padding: 25px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+.card-custom {
+    background-color: var(--white-color);
+    border: 1px solid #eee;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 40px;
+    transition: all 0.3s ease;
     height: 100%;
 }
 
-.method-card:hover {
+.card-custom:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    box-shadow: var(--shadow-hover);
 }
 
-.method-card h3 {
+.card-custom .icon {
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+    color: var(--secondary-color);
+    display: inline-block;
+    padding: 1.2rem;
+    background-color: var(--background-color);
+    border-radius: 50%;
+    width: 80px;
+    height: 80px;
+    line-height: 1.2;
+}
+
+.card-custom h3 {
     font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--primary-color);
     margin-bottom: 15px;
 }
 
-.method-card p {
-    font-size: 0.95rem;
-}
-
-.method-card .badge {
-    background-color: var(--accent-color);
-    color: var(--primary-color);
-    font-weight: 600;
-    margin-bottom: 10px;
-}
-
-/* --- Upload & Analysis Section --- */
+/* --- Analysis Section --- */
 #analysis-section {
-    background-color: var(--secondary-color);
-    border-radius: 10px;
-    padding: 40px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    background-color: #f7f3ee; /* Slightly different cream */
 }
 
 .form-label {
+    font-family: 'Montserrat', sans-serif;
     font-weight: 600;
     color: var(--primary-color);
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
 }
 
 .file-upload-area {
-    border: 3px dashed var(--border-color);
-    border-radius: 10px;
-    padding: 40px;
+    border: 2px dashed #ccc;
+    border-radius: var(--border-radius);
+    padding: 50px;
     text-align: center;
     cursor: pointer;
     transition: all 0.3s ease;
-    background-color: var(--light-gray);
+    background-color: var(--white-color);
 }
 
 .file-upload-area:hover {
-    border-color: var(--accent-color);
-    background-color: #fdfbf3;
-}
-
-.btn-primary {
-    background-color: var(--primary-color);
     border-color: var(--primary-color);
-    padding: 12px 30px;
-    font-size: 1.1rem;
-    font-weight: 600;
-    border-radius: 50px;
-    transition: all 0.3s ease;
+    background-color: #fcf8f3;
 }
 
-.btn-primary:hover, .btn-primary:focus {
-    background-color: #3a3075;
-    border-color: #3a3075;
-    transform: translateY(-3px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
-
-.btn-primary:disabled {
-    background-color: #a09abc;
-    border-color: #a09abc;
+.file-upload-area .icon {
+    font-size: 3rem;
+    color: var(--primary-color);
 }
 
 /* --- Results Section --- */
 #results-container .card {
-    border-radius: 10px;
+    border-radius: var(--border-radius);
     margin-bottom: 2rem;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    box-shadow: var(--shadow);
+    border: none;
 }
 
 #results-container .card-header {
     background-color: var(--primary-color);
-    color: var(--secondary-color);
+    color: var(--text-light);
+    font-family: 'Montserrat', sans-serif;
     font-weight: 700;
     font-size: 1.5rem;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-}
-
-.alert-light {
-    background-color: #fdfbf3;
-    border-left: 5px solid var(--accent-color);
+    border-top-left-radius: var(--border-radius);
+    border-top-right-radius: var(--border-radius);
+    padding: 1.5rem;
 }
 
 /* --- Footer --- */
 footer {
     background-color: var(--primary-color);
-    color: var(--secondary-color);
-    padding: 20px 0;
+    color: var(--text-light);
+    padding: 30px 0;
     text-align: center;
 }
-
-.hero p.lead {
-    text-align: justify;
+footer a {
+    color: var(--secondary-color);
+    text-decoration: none;
+}
+footer a:hover {
+    color: var(--white-color);
 }
 
-/* --- Hubungi Section Contact List Alignment --- */
-#hubungi .list-group-item {
+/* --- Login Page --- */
+.login-page {
+    min-height: 100vh;
+    background-color: var(--background-color);
     display: flex;
-    align-items: baseline; /* Align text at the baseline */
+    align-items: center;
+    justify-content: center;
 }
 
-#hubungi .list-group-item strong {
-    flex-shrink: 0; /* Prevent the strong tag from shrinking */
-    width: 120px; /* Adjust this width as needed to align colons */
-    margin-right: 10px; /* Space between label and value */
-    text-align: left; /* Ensure label is left-aligned */
+.login-card {
+    width: 100%;
+    max-width: 450px;
+    padding: 3rem;
 }
 
-/* --- New Definition Card in Hero --- */
-.definition-card {
-    background-color: rgba(255, 255, 255, 0.1);
-    border-radius: 15px;
-    padding: 30px;
-    margin-top: 30px;
-    text-align: left;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-}
-
-.definition-title {
-    font-size: 1.8rem;
+.login-card .card-title {
+    color: var(--primary-color);
     font-weight: 700;
-    margin-bottom: 15px;
-    color: var(--accent-color);
+    font-size: 2rem;
 }
 
-.definition-text {
-    font-size: 1.1rem;
+/* --- Admin Panel --- */
+.admin-sidebar {
+    background: var(--primary-color);
+    color: var(--text-light);
+    min-height: 100vh;
+    padding-top: 20px;
+    width: 260px;
+}
+.admin-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.8);
+    padding: 12px 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    margin: 5px 15px;
+    border-bottom: none; /* Override general nav-link */
+}
+.admin-sidebar .nav-link.active,
+.admin-sidebar .nav-link:hover {
+    color: var(--white-color);
+    background-color: rgba(0, 0, 0, 0.2);
+    border-bottom: none; /* Override general nav-link */
+}
+.admin-content {
+    padding: 30px;
+    background-color: #f4f7f6;
+}
+.admin-content .card {
+    border-radius: var(--border-radius);
+    border: none;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+}
+.admin-content .card-header {
+    background-color: var(--white-color);
+    border-bottom: 1px solid #eee;
+    font-weight: 600;
+    font-size: 1.2rem;
+    color: var(--primary-color);
 }
 
-.definition-card hr {
-    border-color: rgba(255, 255, 255, 0.3);
-    margin: 20px 0;
+/* --- Alerts --- */
+.alert {
+    border-radius: var(--border-radius);
+    padding: 1rem 1.5rem;
+    border-width: 0;
+    border-left-width: 5px;
+}
+.alert-success {
+    background-color: #e6f5e6;
+    border-color: #28a745;
+    color: #155724;
+}
+.alert-danger {
+    background-color: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+}
+.alert-info {
+    background-color: #d1ecf1;
+    border-color: #0dcaf0;
+    color: #0c5460;
 }
 
-.text-accent {
-    color: var(--accent-color) !important;
+#results-container .card-header h5 {
+    color: var(--secondary-color) !important;
 }

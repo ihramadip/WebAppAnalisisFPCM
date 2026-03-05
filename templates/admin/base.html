@@ -12,77 +12,48 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <style>
-        /* Admin specific styles if needed, or override existing ones */
-        body {
-            background-color: #f4f7f6; /* Light background for admin panel */
-        }
-        .admin-sidebar {
-            background-color: #343a40; /* Dark sidebar */
-            color: #fff;
-            min-height: 100vh;
-            padding-top: 20px;
-        }
-        .admin-sidebar .nav-link {
-            color: #adb5bd;
-            padding: 10px 15px;
-        }
-        .admin-sidebar .nav-link.active,
-        .admin-sidebar .nav-link:hover {
-            color: #fff;
-            background-color: #495057;
-            border-radius: 5px;
-        }
-        .admin-content {
-            padding: 20px;
-        }
-        .card {
-            border-radius: 0.5rem;
-            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-        }
-    </style>
 </head>
 <body>
     <div class="d-flex">
         <!-- Sidebar -->
         <div class="admin-sidebar p-3">
-            <h4 class="text-center mb-4">Panel Admin</h4>
+            <h4 class="text-center mb-4 text-white"><i class="fas fa-cogs me-2"></i>Panel Admin</h4>
             <ul class="nav flex-column">
                 <li class="nav-item">
                     <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">
-                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        <i class="fas fa-tachometer-alt"></i>Dashboard
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {% if request.endpoint == 'admin_users' %}active{% endif %}" href="{{ url_for('admin_users') }}">
-                        <i class="fas fa-users me-2"></i>Manajemen Pengguna
+                        <i class="fas fa-users"></i>Manajemen Pengguna
                     </a>
                 </li>
                 <li class="nav-item">
-                    <hr class="my-2 border-secondary">
+                    <hr class="my-3 border-light opacity-25">
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('index') }}">
-                        <i class="fas fa-arrow-left me-2"></i>Kembali ke Aplikasi
+                        <i class="fas fa-arrow-left"></i>Kembali ke Aplikasi
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('logout') }}">
-                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        <i class="fas fa-sign-out-alt"></i>Logout
                     </a>
                 </li>
             </ul>
         </div>
 
         <!-- Page Content -->
-        <div class="admin-content flex-grow-1">
+        <div class="admin-content">
             <!-- Flash Messages -->
             <div class="container-fluid mt-3">
                 {% with messages = get_flashed_messages(with_categories=true) %}

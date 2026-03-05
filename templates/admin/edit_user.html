@@ -4,7 +4,7 @@
 
 {% block content %}
 <h1 class="mb-4">Edit Pengguna: {{ user.username }}</h1>
-<div class="card">
+<div class="card glass-card">
     <div class="card-header">Form Edit Pengguna</div>
     <div class="card-body">
         <form method="POST" action="{{ url_for('admin_edit_user', user_id=user.id) }}">
@@ -34,7 +34,7 @@
                 {{ form.is_admin(class="form-check-input") }}
                 {{ form.is_admin.label(class="form-check-label") }}
             </div>
-            {{ form.submit(class="btn btn-success") }}
+            {{ form.submit(class="btn btn-primary") }}
             <a href="{{ url_for('admin_users') }}" class="btn btn-secondary ms-2">Batal</a>
         </form>
     </div>
